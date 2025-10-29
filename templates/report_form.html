@@ -41,17 +41,18 @@
     </style>
   </head>
   <body>
-    <h1>New Price Report Submission</h1>
+    <h1>{{ form_title if form_title else 'New Price Report Submission' }}</h1>
 
-    <form method="POST" action="/submit">
-      <div>
-        <label for="agent_name">Field Agent Name:</label>
-        <input type="text" id="agent_name" name="agent_name" required />
-      </div>
-
+    <form method="POST" action="">
       <div>
         <label for="product_name">Product/Commodity:</label>
-        <input type="text" id="product_name" name="product_name" required />
+        <input
+          type="text"
+          id="product_name"
+          name="product_name"
+          value="{{ report.product_name if report else '' }}"
+          required
+        />
       </div>
 
       <div>
@@ -60,20 +61,39 @@
           type="text"
           id="market_location"
           name="market_location"
+          value="{{ report.market_location if report else '' }}"
           required
         />
       </div>
 
       <div>
         <label for="price">Price (NGN):</label>
-        <input type="number" step="0.01" id="price" name="price" required />
-      </div>
-      <div>
-        <label for="unit">Unit (e.g., per Kg, per Sack):</label>
-        <input type="text" id="unit" name="unit" required />
+        <input
+          type="number"
+          step="0.01"
+          id="price"
+          name="price"
+          value="{{ report.price if report else '' }}"
+          required
+        />
       </div>
 
-      <button type="submit">Submit Report</button>
+      <div>
+        <label for="unit"
+          >Unit/Value (e.g., per Kg, per Sack, Liter, e.t.c):</label
+        >
+        <input
+          type="text"
+          id="unit"
+          name="unit"
+          value="{{ report.unit if report else '' }}"
+          required
+        />
+      </div>
+
+      <button type="submit">
+        {{ 'Update Report' if report else 'Submit Report' }}
+      </button>
     </form>
 
     <p style="margin-top: 20px"><a href="/">← Back to Dashboard</a></p>

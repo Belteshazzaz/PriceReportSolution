@@ -24,12 +24,18 @@
         background-color: #f2f2f2;
       }
     </style>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
   </head>
   <body>
-    <h1>Planning Department Price Reports</h1>
-
     <p>
       <a href="{{ url_for('report_form') }}">**+ Submit a New Price Report**</a>
+
+      {% if current_user.is_authenticated %} | Logged in as: **{{
+      current_user.name }}** |
+      <a href="{{ url_for('logout') }}">**Log Out**</a> {% endif %} {% if
+      current_user.is_admin() %} |
+      <a href="{{ url_for('admin_dashboard') }}">**Admin Portal**</a>
+      {% endif %}
     </p>
 
     {% with messages = get_flashed_messages(with_categories=true) %} {% if
@@ -47,11 +53,28 @@
       {{ message }}
     </div>
     {% endfor %} {% endif %} {% endwith %}
-
     <p>
       Welcome to the prototype dashboard. Total reports: **{{ data | length }}**
     </p>
 
+    <div style="width: 100%; max-width: 900px; margin-bottom: 30px">
+      {% if price_trend_chart_json %}
+      <div id="price-trend-chart"></div>
+
+      <script>
+        // Get the JSON string passed from Flask
+        var chartData = {{ price_trend_chart_json | safe }};
+
+        // Use Plotly.plot to render the interactive chart
+        Plotly.plot('price-trend-chart', chartData);
+      </script>
+      {% else %}
+      <p style="color: gray">
+        **Data Analysis:** Submit at least two reports to view the price trend
+        chart.
+      </p>
+      {% endif %}
+    </div>
     <table>
       <thead>
         <tr>
@@ -60,6 +83,9 @@
           <th>Location</th>
           <th>Price (NGN)</th>
           <th>Agent</th>
+          {% if current_user.is_admin() %}
+          <th>Action</th>
+          {% endif %}
         </tr>
       </thead>
       <tbody>
@@ -70,6 +96,31 @@
           <td>{{ report.market_location }}</td>
           <td>{{ "{:,.2f}".format(report.price) }}</td>
           <td>{{ report.agent_name }}</td>
+
+          {% if current_user.is_admin() %}
+          <td>
+            <a href="{{ url_for('edit_report', report_id=report.id) }}">Edit</a>
+
+            <form
+              method="POST"
+              action="{{ url_for('delete_report', report_id=report.id) }}"
+              style="display: inline"
+            >
+              <button
+                type="submit"
+                onclick="return confirm('Are you sure you want to DELETE report ID {{ report.id }}?');"
+                style="
+                  color: red;
+                  border: none;
+                  background: none;
+                  cursor: pointer;
+                "
+              >
+                Delete
+              </button>
+            </form>
+          </td>
+          {% endif %}
         </tr>
         {% endfor %}
       </tbody>

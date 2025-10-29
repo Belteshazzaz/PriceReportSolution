@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Portal | User Management</title>
+    <style>
+      /* Same basic styles as dashboard.html */
+      body {
+        font-family: sans-serif;
+        margin: 20px;
+      }
+      table {
+        width: 90%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+      }
+      th {
+        background-color: #f2f2f2;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Admin Portal - User Management</h1>
+    <p>
+      <a href="{{ url_for('dashboard') }}">← Back to Price Dashboard</a> |
+      <a href="{{ url_for('register') }}">Create New User</a>
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} {% for category, message in messages %}
+    <div
+      style="
+        background-color: #fff3cd;
+        color: #856404;
+        padding: 10px;
+        border: 1px solid #ffeeba;
+        border-radius: 4px;
+        margin-bottom: 15px;
+      "
+    >
+      {{ message | safe }}
+    </div>
+    {% endfor %} {% endif %} {% endwith %}
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>{{ user.id }}</td>
+          <td>{{ user.name }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ 'Admin' if user.is_admin() else 'Agent' }}</td>
+
+          <td>
+            {% if user.is_admin() %}
+            <span style="color: green">Admin Role Set</span>
+            {% else %}
+            <a
+              href="{{ url_for('elevate_user', user_id=user.id) }}"
+              onclick="return confirm('Are you sure you want to elevate {{ user.name }} to Admin?');"
+              style="color: orange; font-weight: bold"
+            >
+              Assign Admin Role
+            </a>
+
+            <span style="margin: 0 5px">|</span>
+
+            <form
+              method="POST"
+              action="{{ url_for('reset_password', user_id=user.id) }}"
+              style="display: inline"
+            >
+              <button
+                type="submit"
+                onclick="return confirm('Are you sure you want to reset the password for {{ user.name }}?');"
+                style="
+                  color: blue;
+                  border: none;
+                  background: none;
+                  cursor: pointer;
+                  padding: 0;
+                "
+              >
+                Reset Password
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </body>
+</html>
